@@ -6,7 +6,7 @@ Material components are already accessible. Never hand-roll a widget Material sh
 
 When Material lacks a pattern — combobox, tree, listbox — use **`@angular/aria`**, the
 official headless package (Accordion, Listbox, Combobox, Menu, Tabs, Toolbar, Tree,
-Grid). **Check `app/package.json` before you use it**; add it with pnpm if it is absent.
+Grid). **Check `package.json` before you use it**; add it with pnpm if it is absent.
 
 > Unverified: `@angular/aria`'s API was never checked against source the way the rest of
 > this file was. Read its typings in `node_modules` before generating code against it.
@@ -30,20 +30,20 @@ screen.getByRole('button', { name: 'Save' });   // must work
 
 ### Icons
 
-- **Decorative icons need `aria-hidden="true"`.** Without it a screen reader announces
-  the ligature text, for example "palette". This is the most common Material a11y
-  defect.
-- **Icon-only buttons need `aria-label`.**
+Icons are inline SVGs (Font Awesome paths). There is no `<mat-icon>`.
+
+- **Decorative icons need `aria-hidden="true"`.** Without it a screen reader may
+  announce the SVG as an unnamed image.
+- **Icon-only buttons and links need `aria-label`.** A `title` alone is not a
+  reliable accessible name.
 
 ```html
-<mat-icon aria-hidden="true">palette</mat-icon>
-
 <button
   matIconButton
   type="button"
   aria-label="Delete user"
 >
-  <mat-icon aria-hidden="true">delete</mat-icon>
+  <svg aria-hidden="true" viewBox="0 0 24 24">…</svg>
 </button>
 ```
 

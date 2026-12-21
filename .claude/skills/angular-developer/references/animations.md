@@ -32,6 +32,10 @@ one-off exemption in `styling.md`.
 Read the available `--duration-*` and `--easing-*` tokens from `src/theme/theme.css` —
 it is the source of truth for their names and values.
 
+This project has no `theme.css` yet (`styling.md`), so no motion token and no
+reduced-motion override below exist. Ask the owner before the first animation: the
+tokens and the override come first.
+
 Use `--easing-emphasized` for elements entering or leaving, `--easing-standard`
 everywhere else. **Never write a literal duration or `cubic-bezier`.**
 

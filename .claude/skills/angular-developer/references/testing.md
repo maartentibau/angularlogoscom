@@ -1,35 +1,40 @@
 # Testing
 
-Vitest in **browser mode**, real Chromium via Playwright, `@angular/build:unit-test`.
-There is **no jsdom**. Never add a jsdom environment or suggest one — one environment,
-one config, identical DOM semantics everywhere.
+Vitest with **jsdom**, through `@angular/build:unit-test` (`ng test`).
+`vitest-base.config.ts` sets no environment and `angular.json` names no browser, so
+the builder runs in Node with jsdom. Vitest globals (`describe`, `it`, `vi`) come from
+`tsconfig.spec.json`. No Testing Library is installed; specs use `TestBed` only.
+`@vitest/browser-playwright` is installed but not wired. Ask the owner before you add a
+test library or change the environment.
 
 The TDD build order is in the Test-driven section of `SKILL.md`. This file covers the how.
 
-### `render()` for components, `TestBed` for services
-
-Not either/or — different layers.
+### `TestBed` for components and services
 
 ```ts
-// Component: render(), from 'vitest-browser-angular'
-const screen = await render(UserListComponent, {
-  componentProviders: [{ provide: UserStateService, useValue: fake }],
-  inputs: { userId: '1' },
+// Component
+TestBed.configureTestingModule({
+  imports: [UserListComponent],
+  providers: [{ provide: UserStateService, useValue: fake }],
 });
+const fixture = TestBed.createComponent(UserListComponent);
+fixture.componentRef.setInput('userId', '1');
+await fixture.whenStable();
 
-await expect.element(screen.getByRole('button', { name: 'Save' })).toBeVisible();
+const saveButton = fixture.nativeElement.querySelector('button[aria-label="Save"]');
 ```
 
 ```ts
-// State-service: TestBed. There is nothing to render.
+// State-service: there is nothing to render.
 TestBed.configureTestingModule({
   providers: [UserStateService, { provide: UserDataService, useValue: fakeData }],
 });
 const state = TestBed.inject(UserStateService);
 ```
 
-Never call `TestBed.createComponent` or `fixture.detectChanges()`. Locators
-auto-retry, so there is nothing to flush.
+The app is zoneless: wait with `await fixture.whenStable()`, not with
+`fixture.detectChanges()`. Set inputs with `fixture.componentRef.setInput()`, never by
+writing to the component instance.
 
 ### An `rxResource` needs a microtask turn, not only `TestBed.tick()`
 
@@ -87,33 +92,24 @@ const fake = {
 };
 ```
 
-Use **`componentProviders`**, not `providers`. Feature state-services are
-route-provided, so they live on the element injector.
-
-### `render()` API notes
-
-- `inputs` accepts `InputSignal` props only. **`model()` signals cannot be passed
-  this way.**
-- `withRouting` turns on `withComponentInputBinding()` by default, matching the
-  router setup. But with `withRouting`, inputs must come from route `data` — the
-  `inputs` option is unavailable.
-- `outputs` takes callbacks for `output()` emitters.
-- The result gives `locator` (scoped to the container), `componentClassInstance`,
-  `debug()`, and `routerHarness` when routing is on.
+Feature state-services are route-provided, so they live on the element injector.
+Replace one with `TestBed.overrideComponent(UserListComponent, { set: { providers: [...] } })`,
+not with `providers` in `configureTestingModule`.
 
 ### Queries
 
 - **Material components: use the component harness.** `MatSelectHarness` and friends
   hide Material's internal DOM, which changes between versions. A raw
-  `getByRole('combobox')` on a `mat-select` breaks on upgrade.
-- **Your own components: use locators**, queried by role and accessible name.
+  `querySelector` on a `mat-select` breaks on upgrade.
+- **Your own components: query by role and accessible name** — a `button` with its
+  text or `aria-label`, never a CSS class.
 
-Wrap repeated locators in helper functions. **Helpers return locators. Helpers never
+Wrap repeated queries in helper functions. **Helpers return elements. Helpers never
 assert.** A helper that asserts hides which line failed.
 
 ```ts
-const saveButton = (screen: RenderResult<UserListComponent>) =>
-  screen.getByRole('button', { name: 'Save' });
+const saveButton = (fixture: ComponentFixture<UserListComponent>): HTMLButtonElement | null =>
+  fixture.nativeElement.querySelector('button[aria-label="Save"]');
 ```
 
 ### What gets tested

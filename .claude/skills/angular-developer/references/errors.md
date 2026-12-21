@@ -48,10 +48,6 @@ banned.
 Legitimate uses: attaching an auth token, correlation IDs, and mapping transport-level
 concerns. Not user messaging.
 
-**One sanctioned exception:** a 401 may redirect to `/login` from the auth interceptor.
-It is navigation rather than transformation, but the alternative is every state-service
-handling 401 identically.
-
 ### No blanket retry
 
 **Never add automatic retry to an interceptor.**
@@ -68,9 +64,13 @@ Explicit retry on one specific call is fine when that call is known to be flaky.
 ### Required providers
 
 ```ts
-provideHttpClient(withInterceptors([authInterceptor])),
+provideHttpClient(),
 provideBrowserGlobalErrorListeners(),
 ```
+
+This project has no interceptor and no login: it reads the public GitHub API and a
+`metadata.json` without auth. Register the first interceptor with
+`withInterceptors([...])` inside `provideHttpClient()`.
 
 `provideBrowserGlobalErrorListeners()` (`core.d.ts:3913`) ships in the default v20+
 `ng new` template. It routes uncaught errors and unhandled rejections to `ErrorHandler`.

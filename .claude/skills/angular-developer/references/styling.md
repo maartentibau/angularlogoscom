@@ -14,6 +14,14 @@
 `density` expands into many per-component tokens that no single CSS variable can set.
 Everything after that is a plain CSS variable, so customize in `theme.css`.
 
+**This project does not have that layout yet.** `angular.json` loads `normalize.css`,
+the prebuilt `@angular/material/prebuilt-themes/azure-blue.css` (the source of the
+`--mat-sys-*` tokens, light only), an M2 palette in
+`src/assets/styles/angularlogos-theme.scss`, and `src/styles.scss` with the `@font-face`
+blocks and the `body` rules. There is no `theme.css` and no `--space-*` or `--text-*`
+token. The move to the layout above is the owner's call: ask before you create
+`theme.css` or change the theme files.
+
 ### Tokens are mandatory
 
 - **Never a raw color.** Use `--mat-sys-*`. New colors go in `theme.css` as

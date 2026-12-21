@@ -36,9 +36,8 @@ loading either file. The paths share no code, so choosing wrong is expensive to 
 Every API fact was verified against: `@angular/core` 22.2.0, `@angular/material` 22.2.0,
 `@angular/cli` 22.2.0, `typescript` 6.0.3, `vitest` 5.0.1, `vitest-browser-angular` 0.5.1.
 
-**Check the installed version first: read `app/node_modules/@angular/core/package.json`.**
-(In the template, `app/package.json` says `latest`; in a created project it holds exact
-pins written at creation. `node_modules` is the truth either way.)
+**Check the installed version first: read `node_modules/@angular/core/package.json`.**
+(`package.json` holds exact pins. `node_modules` is the truth either way.)
 If the major version is above 22, re-verify API details against `node_modules` before
 generating code, and say so rather than guessing. Style and architecture rules do not
 expire; API details do.
@@ -65,18 +64,18 @@ Signal forms are stable and import from `@angular/forms/signals`, a separate ent
 
 ## 1. Project layout
 
-- The application lives in `app/`, not the repository root. Run every `ng`, `pnpm`,
-  and build command from `app/`.
+- The application lives in the repository root. Run every `ng`, `pnpm`, and build
+  command from there.
 - Use **pnpm**. Never `npm`, `npx` or `yarn`; use `pnpm dlx` for a one-off tool.
   `devEngines.packageManager` in `package.json` makes npm refuse to run (`EBADDEVENGINES`).
-- After you generate or change code, run `pnpm build` from `app/` and fix all errors
+- After you generate or change code, run `pnpm build` and fix all errors
   before reporting the work as done.
 - Do not hand-format. Prettier owns formatting: 120 columns, single quotes, one
   attribute per line, trailing commas.
 
 ### Fix first, then verify
 
-Two scripts write, two scripts only report. Run them in that order, from `app/`:
+Two scripts write, two scripts only report. Run them in that order:
 
 | Order | Command | Does |
 |---|---|---|
@@ -196,7 +195,7 @@ user-list.component.scss
 
 - Keep the `Component` class suffix and the `.component.ts` file suffix. This is the
   older style guide, kept on purpose. Ignore the new suffix-free convention.
-- Selector prefix: the `prefix` in `angular.json`, set once at project creation.
+- Selector prefix: `app`, the `prefix` in `angular.json`, set once at project creation.
 - Use `templateUrl` and `styleUrl` (singular).
 - **Never write a `changeDetection` property.** v22 defaults to `OnPush`. Only set
   `ChangeDetectionStrategy.Eager` if a component truly needs the old behaviour, with a
@@ -223,16 +222,21 @@ export class UserListComponent {
   // 5. signal() — local writable state
   protected readonly isExpanded = signal(false);
 
-  // 6. linkedSignal()
-  // 7. computed() — derived state
+  // 6. computed() — derived state
   protected readonly title = computed(() => `${this.users().length} users`);
 
+  // 7. linkedSignal()
   // 8. rxResource() — state-services only, never components
   // 9. constructor — only if an effect() is unavoidable
   // 10. methods — protected first, then #private
   protected toggle(): void { ... }
 }
 ```
+
+ESLint enforces this order (`perfectionist/sort-classes` in `eslint.config.mjs`), and
+`pnpm lint` moves members into it. One difference: the rule knows no `rxResource()`
+group, so an `rxResource()` field counts as a plain property and goes above every
+`signal()`. Let lint place it.
 
 - **No view or content queries.** No `viewChild()`, no `contentChild()`.
 - **No lifecycle hooks.** No `ngOnInit`, no `ngOnDestroy`. For teardown use
@@ -319,10 +323,12 @@ JSDoc.
 
 ### TypeScript style
 
-- Inline type imports: `import { type MatSlideToggleChange, MatSlideToggleModule } from '...'`
+- No `type` modifier on imports: `import { MatSlideToggleChange, MatSlideToggleModule } from '...'`.
+  ESLint (`consistent-type-imports`, `prefer: 'no-type-imports'`) rejects `import { type X }`.
 - Suffix form for assertions: `[4, 8, 12] as const`. The prefix form `<const>x` fails
   under `erasableSyntaxOnly`.
-- The `imports` array is ordered by ESLint. Do not order it by hand.
+- The import statements are ordered by ESLint (`simple-import-sort`). Do not order them
+  by hand. No rule orders the `imports` array of a component.
 
 ---
 
@@ -459,18 +465,18 @@ Two parsers read the markup of this project, and they disagree.
 
 | File | Read by | Self-closing |
 |---|---|---|
-| `*.component.html` | The Angular compiler | **Use it.** `<dow-user-row />` |
-| `src/index.html` | The browser | **Never.** `<dow-root></dow-root>` |
+| `*.component.html` | The Angular compiler | **Use it.** `<app-user-row />` |
+| `src/index.html` | The browser | **Never.** `<app-root></app-root>` |
 
 HTML5 has no self-closing syntax for an element that is not a void element. The
 browser drops the slash and leaves the tag open, so every later sibling becomes a
 child. In `src/index.html` that puts the injected `main.js` script inside the root
 element that Angular takes over on bootstrap.
 
-Proved in Chromium. `<dow-root /><script id="after"></script>` parses to:
+Proved in Chromium. `<app-root /><script id="after"></script>` parses to:
 
 ```html
-<dow-root><script id="after"></script></dow-root>
+<app-root><script id="after"></script></app-root>
 ```
 
 So `src/index.html` keeps an open tag and a close tag. This is not a leftover to tidy.
