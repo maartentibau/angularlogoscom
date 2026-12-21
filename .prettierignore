@@ -16,3 +16,4 @@ tsconfig*
 tslint*
 protractor.conf.js
 .angular
+pnpm-lock.yaml
