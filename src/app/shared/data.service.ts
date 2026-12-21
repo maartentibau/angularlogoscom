@@ -20,7 +20,9 @@ export class DataService {
         this.#http.get<GitHubContentStub[]>(`${environment.apiBaseUrl}/contents/logos`),
         this.getMetadataCached(),
       ]).pipe(
-        map(([contents, metadataAll]) => contents.map((content) => this.mapGitHubContentToLogoEntry(content, metadataAll))),
+        map(([contents, metadataAll]) =>
+          contents.map((content) => this.mapGitHubContentToLogoEntry(content, metadataAll)),
+        ),
         shareReplay(),
       );
     }
