@@ -1,9 +1,10 @@
-const angular = require('angular-eslint');
-const eslint = require('@eslint/js');
-const vitest = require('@vitest/eslint-plugin');
-const simpleSort = require('eslint-plugin-simple-import-sort');
-const typescript = require('typescript-eslint');
-const perfectionist = require('eslint-plugin-perfectionist');
+// @ts-check
+import eslint from '@eslint/js';
+import vitest from '@vitest/eslint-plugin';
+import angular from 'angular-eslint';
+import perfectionist from 'eslint-plugin-perfectionist';
+import simpleSort from 'eslint-plugin-simple-import-sort';
+import typescript from 'typescript-eslint';
 
 const ANGULAR_ESLINT_RULES = {
   '@angular-eslint/directive-selector': [
@@ -205,7 +206,7 @@ const PERFECTIONIST__ESLINT_RULES = {
   'perfectionist/sort-maps': 'off',
 };
 
-module.exports = typescript.config(
+export default typescript.config(
   {
     files: ['**/*.ts'],
     extends: [
@@ -218,7 +219,7 @@ module.exports = typescript.config(
     languageOptions: {
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: __dirname,
+        tsconfigRootDir: import.meta.dirname,
       },
     },
     plugins: { 'simple-import-sort': simpleSort },
