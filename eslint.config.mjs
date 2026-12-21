@@ -11,7 +11,7 @@ const ANGULAR_ESLINT_RULES = {
     'error',
     {
       type: 'attribute',
-      prefix: 'wgkUi',
+      prefix: 'app',
       style: 'camelCase',
     },
   ],
@@ -19,17 +19,15 @@ const ANGULAR_ESLINT_RULES = {
     'error',
     {
       type: 'element',
-      prefix: ['app', 'wgk-ui'],
+      prefix: 'app',
       style: 'kebab-case',
     },
   ],
   '@angular-eslint/no-input-rename': 'off',
-  // TODO: remove when https://gitlab.wgkwvl.be/nurs-e/monorepo/-/issues/23482 is done
-  '@angular-eslint/prefer-inject': 'off',
 };
 
 const TYPESCRIPT_ESLINT_RULES = {
-  '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'angle-bracket' }],
+  '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'as' }],
   '@typescript-eslint/consistent-type-definitions': 'off',
   '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'no-type-imports' }],
   '@typescript-eslint/consistent-generic-constructors': 'error',
