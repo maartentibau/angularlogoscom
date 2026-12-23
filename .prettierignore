@@ -16,3 +16,6 @@ tsconfig*
 tslint*
 protractor.conf.js
 .angular
+pnpm-lock.yaml
+# Claude skills: Prettier leaves them alone, so a sync with days-of-work shows no formatting diff
+.claude/skills
